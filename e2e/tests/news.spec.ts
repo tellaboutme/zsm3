@@ -101,9 +101,7 @@ test.describe("news article", () => {
       "rel",
       "next",
     );
-    await expect(
-      page.getByRole("region", { name: "Przeczytaj też" }).getByRole("article"),
-    ).toHaveCount(3);
+    await expect(page.getByRole("region", { name: /^Więcej: /u }).getByRole("link")).toHaveCount(3);
   });
 
   test("copies its link", async ({ page, context, browserName }) => {
