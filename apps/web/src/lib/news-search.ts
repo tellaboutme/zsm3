@@ -1,4 +1,4 @@
-import { plainText } from "@zsm3/contracts/rich-text";
+import { newsBodyText } from "@zsm3/contracts/news-blocks";
 
 import { newsHref, type NewsItem } from "./news.ts";
 import type { SearchEntry } from "./search.ts";
@@ -10,6 +10,6 @@ export function newsEntry(item: NewsItem): SearchEntry {
     type: "aktualnosc",
     title: item.title,
     href: newsHref(item),
-    text: `${item.category} ${item.lead} ${plainText(item.body)}`,
+    text: `${item.category} ${item.lead} ${newsBodyText(item.body)}`,
   };
 }

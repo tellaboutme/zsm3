@@ -16,7 +16,9 @@ export function featuredBySlot(items: readonly PublicFeaturedPhoto[]): FeaturedP
   return new Map(items.map((item) => [item.slot, item]));
 }
 
-export function featuredImage(photo: PublicFeaturedPhoto): FeaturedImage {
+export type ImageSource = Pick<PublicFeaturedPhoto, "width" | "height" | "alt" | "sha256">;
+
+export function featuredImage(photo: ImageSource): FeaturedImage {
   const smallWidth = Math.round(
     (photo.width * SMALL_LONG_EDGE) / Math.max(photo.width, photo.height),
   );

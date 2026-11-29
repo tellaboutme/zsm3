@@ -1,0 +1,129 @@
+---
+import type { PublicPhoto } from "@zsm3/contracts/gallery-public";
+import type { PhotoFocus } from "@zsm3/contracts/news-blocks";
+
+import { focusClass } from "../../lib/article.ts";
+import { featuredImage } from "../../lib/featured.ts";
+
+interface Props {
+  photo: PublicPhoto | undefined;
+  pair?: PublicPhoto | undefined;
+  focus?: PhotoFocus | undefined;
+  caption?: string | undefined;
+  credit?: string | undefined;
+  class?: string;
+  sizes: string;
+  eager?: boolean;
+}
+
+const { photo, pair, focus, caption, credit, class: className, sizes, eager = false } = Astro.props;
+const images = [photo, pair].flatMap((item) => (item === undefined ? [] : [featuredImage(item)]));
+const note = [caption, credit === undefined ? undefined : `Fot. ${credit}`]
+  .filter((part) => part !== undefined)
+  .join(" ");
+---
+
+{images.length > 0 && (
+  <figure class:list={["figure", className, { pair: images.length === 2 }]}>
+    <div class="frames">
+      {images.map((image) => (
+        <img
+          class={focusClass(focus)}
+          src={image.src}
+          srcset={image.srcset}
+          sizes={sizes}
+          width={image.width}
+          height={image.height}
+          alt={image.alt}
+          loading={eager ? "eager" : "lazy"}
+          fetchpriority={eager ? "high" : "auto"}
+          decoding="async"
+        />
+      ))}
+    </div>
+    {note.length > 0 && <figcaption>{note}</figcaption>}
+  </figure>
+)}
+
+<style>
+  .figure {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .frames {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .lead img {
+    aspect-ratio: 16 / 9;
+  }
+
+  .pair img {
+    aspect-ratio: 4 / 5;
+  }
+
+  figcaption {
+    color: var(--ink-2);
+    font-family: var(--font-body);
+    font-size: var(--step-n1);
+    line-height: 1.4;
+  }
+
+  .focus-tl {
+    object-position: 0 0;
+  }
+
+  .focus-tc {
+    object-position: 50% 0;
+  }
+
+  .focus-tr {
+    object-position: 100% 0;
+  }
+
+  .focus-ml {
+    object-position: 0 50%;
+  }
+
+  .focus-mc {
+    object-position: 50% 50%;
+  }
+
+  .focus-mr {
+    object-position: 100% 50%;
+  }
+
+  .focus-bl {
+    object-position: 0 100%;
+  }
+
+  .focus-bc {
+    object-position: 50% 100%;
+  }
+
+  .focus-br {
+    object-position: 100% 100%;
+  }
+
+  @container article (width < 44rem) {
+    .lead figcaption {
+      padding-inline: var(--space-5);
+    }
+  }
+
+  @container article (width >= 44rem) {
+    .pair .frames {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

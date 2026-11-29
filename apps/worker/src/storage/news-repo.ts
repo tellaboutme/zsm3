@@ -1,5 +1,5 @@
 import { newsPath, newsSchema, type News, type PublicationStatus } from "@zsm3/contracts/content";
-import { plainText } from "@zsm3/contracts/rich-text";
+import { newsBodyText } from "@zsm3/contracts/news-blocks";
 import type { SearchDocument } from "@zsm3/contracts/search";
 import { z } from "zod";
 
@@ -12,6 +12,7 @@ import {
   type Store,
 } from "./database.ts";
 import { uuidv7 } from "./ids.ts";
+import { editionJson, editionOf } from "./news-edition.ts";
 import {
   COUNT_PUBLISHED,
   SELECT_CATEGORIES,
@@ -63,6 +64,7 @@ export const newsRowSchema = z.object({
   body_json: z.string(),
   cover_caption: z.string().nullable(),
   cover_credit: z.string().nullable(),
+  edition_json: z.string().nullable().default(null),
 });
 
 type NewsRow = z.infer<typeof newsRowSchema>;
@@ -70,6 +72,7 @@ type NewsRow = z.infer<typeof newsRowSchema>;
 export function newsFromRow(row: NewsRow): News {
   const body: unknown = JSON.parse(row.body_json);
   return newsSchema.parse({
+    ...editionOf(row.edition_json),
     slug: row.slug,
     date: row.published_on,
     category: row.category,
@@ -96,7 +99,7 @@ export function newsDocument(id: string, item: News): SearchDocument {
     body: [
       item.category,
       item.lead,
-      plainText(item.body),
+      newsBodyText(item.body),
       item.cover?.caption ?? "",
       item.cover?.credit ?? "",
     ].join(" "),
@@ -133,6 +136,7 @@ async function saveNews(
         JSON.stringify(news.body),
         news.cover?.caption ?? null,
         news.cover?.credit ?? null,
+        editionJson(news),
         status,
         now,
         now,

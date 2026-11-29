@@ -1,0 +1,93 @@
+---
+import type { ResultsBlock } from "@zsm3/contracts/news-blocks";
+
+import { resultsView } from "../../lib/article.ts";
+
+interface Props {
+  block: ResultsBlock;
+  id: string;
+}
+
+const { block, id } = Astro.props;
+const view = resultsView(block);
+const captionId = `${id}-podpis`;
+---
+
+<div class="results">
+  <div class="scroller" role="region" aria-labelledby={captionId} tabindex="0" data-scroll-region>
+    <table>
+      <caption id={captionId}>{block.caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Miejsce</th>
+          <th scope="col">{view.nameHeading}</th>
+          {view.withGroup && <th scope="col">Klasa</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {view.rows.map(([place, name, group]) => (
+          <tr>
+            <td class="place">{place}</td>
+            <td>{name}</td>
+            {view.withGroup && <td>{group}</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  {block.source !== undefined && <p class="source">{block.source}</p>}
+</div>
+
+<style>
+  .results {
+    display: grid;
+    gap: var(--space-2);
+    font-family: var(--font-body);
+  }
+
+  .scroller {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  caption {
+    padding-bottom: var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-stretch: 87%;
+    font-weight: 700;
+    text-align: left;
+    word-spacing: 0.08em;
+  }
+
+  th {
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    border-bottom: var(--hairline) solid var(--rule-color);
+    color: var(--ink-2);
+    font-size: var(--step-n1);
+    font-weight: 600;
+    text-align: left;
+  }
+
+  td {
+    padding: var(--space-3) var(--space-3) var(--space-3) 0;
+    border-bottom: var(--hairline) solid var(--line);
+    vertical-align: top;
+  }
+
+  .place {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .source {
+    color: var(--ink-2);
+    font-size: var(--step-n1);
+  }
+</style>

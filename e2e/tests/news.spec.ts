@@ -90,20 +90,13 @@ test.describe("news article", () => {
     expect(problems).toEqual([]);
   });
 
-  test("links to neighbouring and related news", async ({ page }) => {
-    await page.goto("/aktualnosci/2026/konkurs-bogdan-wlosik-i-jego-nowohucka-mala-ojczyzna");
-    const neighbours = page.getByRole("navigation", { name: "Sąsiednie artykuły" });
+  test("links to related news of the same category only", async ({ page }) => {
+    await page.goto("/aktualnosci/2026/kurs-programowania-robotow-przemyslowych");
+    const more = page.getByRole("region", { name: "Więcej: Centrum Kompetencji Zawodowych" });
 
-    await expect(
-      neighbours.getByRole("link", { name: /Warsztaty pierwszej pomocy/u }),
-    ).toHaveAttribute("rel", "prev");
-    await expect(neighbours.getByRole("link", { name: /Wdzięczni Weteranom/u })).toHaveAttribute(
-      "rel",
-      "next",
-    );
-    await expect(
-      page.getByRole("region", { name: "Przeczytaj też" }).getByRole("article"),
-    ).toHaveCount(3);
+    await expect(more.getByRole("link")).toHaveText([/Roboty przemysłowe/u]);
+    await page.goto("/aktualnosci/2026/konkurs-bogdan-wlosik-i-jego-nowohucka-mala-ojczyzna");
+    await expect(page.getByRole("region", { name: /^Więcej: /u })).toHaveCount(0);
   });
 
   test("copies its link", async ({ page, context, browserName }) => {

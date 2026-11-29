@@ -1,0 +1,36 @@
+---
+import { isEditorialBlock, type NewsBody } from "@zsm3/contracts/news-blocks";
+
+import EditorialBlock from "./EditorialBlock.astro";
+import RichBlock from "./RichBlock.astro";
+import type { ArticleMedia } from "../../lib/article.ts";
+
+interface Props {
+  body: NewsBody;
+  media: ArticleMedia;
+}
+
+const { body, media } = Astro.props;
+---
+
+<div class="body">
+  {body.map((block, index) => {
+    const id = `tabela-${String(index + 1)}`;
+    return isEditorialBlock(block) ? (
+      <EditorialBlock block={block} id={id} media={media} />
+    ) : (
+      <RichBlock block={block} id={id} />
+    );
+  })}
+</div>
+
+<style>
+  .body {
+    display: grid;
+    gap: var(--space-4);
+    font-family: var(--font-serif);
+    font-size: var(--step-reading);
+    line-height: 1.6;
+    hyphens: auto;
+  }
+</style>

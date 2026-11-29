@@ -1,0 +1,71 @@
+---
+import { dotDate } from "../../lib/article.ts";
+import { newsHref, type NewsItem } from "../../lib/news.ts";
+
+interface Props {
+  title: string;
+  items: readonly NewsItem[];
+}
+
+const { title, items } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="more" aria-labelledby="wiecej">
+    <h2 id="wiecej">{title}</h2>
+    {items.map((entry) => (
+      <a class="row" href={newsHref(entry)}>
+        <time datetime={entry.date}>{dotDate(entry.date)}</time>
+        <b>{entry.title}</b>
+      </a>
+    ))}
+  </section>
+)}
+
+<style>
+  .more {
+    display: grid;
+    margin-top: var(--space-7);
+    padding-top: var(--space-2);
+    border-top: var(--rule) solid var(--rule-color);
+  }
+
+  h2 {
+    padding-bottom: var(--space-2);
+    font-size: var(--step-2);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    column-gap: var(--space-4);
+    align-items: baseline;
+    padding-block: var(--space-3);
+    border-bottom: var(--hairline) solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  time {
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: var(--step-n1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h2,
+  b {
+    word-spacing: 0.08em;
+  }
+
+  b {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-stretch: 87%;
+    line-height: 1.2;
+  }
+
+  .row:hover b {
+    text-decoration: underline;
+  }
+</style>

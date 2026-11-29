@@ -1,6 +1,20 @@
-export const blockKinds = ["paragraph", "heading", "list", "quote", "table", "video"] as const;
+import {
+  EDITORIAL_MAKERS,
+  editorialFieldValues,
+  editorialKinds,
+  editorialLabels,
+  isEditorialKind,
+  newEditorialBlock,
+  type EditorialDraft,
+} from "./blocks-editorial.ts";
+
+export const richKinds = ["paragraph", "heading", "list", "quote", "table", "video"] as const;
+
+export const blockKinds = [...richKinds, ...editorialKinds] as const;
 
 export type BlockKind = (typeof blockKinds)[number];
+
+type RichKind = (typeof richKinds)[number];
 
 export const blockLabels: Readonly<Record<BlockKind, string>> = {
   paragraph: "Akapit",
@@ -9,9 +23,16 @@ export const blockLabels: Readonly<Record<BlockKind, string>> = {
   quote: "Cytat",
   table: "Tabela",
   video: "Wideo",
+  ...editorialLabels,
 };
 
-export type BlockDraft =
+export type BlockDraft = RichDraft | EditorialDraft;
+
+export function isEditorialDraft(draft: BlockDraft): draft is EditorialDraft {
+  return isEditorialKind(draft.kind);
+}
+
+export type RichDraft =
   | { readonly kind: "paragraph"; readonly text: string }
   | { readonly kind: "heading"; readonly level: 2 | 3; readonly text: string }
   | { readonly kind: "list"; readonly ordered: boolean; readonly items: string }
@@ -31,6 +52,13 @@ export function blockKindOf(value: string | undefined): BlockKind {
 }
 
 export function newBlock(kind: BlockKind): BlockDraft {
+  if (isEditorialKind(kind)) {
+    return newEditorialBlock(kind);
+  }
+  return newRichBlock(kind);
+}
+
+function newRichBlock(kind: RichKind): RichDraft {
   switch (kind) {
     case "paragraph":
       return { kind, text: "" };
@@ -50,6 +78,7 @@ export function newBlock(kind: BlockKind): BlockDraft {
 export type Maker = (fields: Fields) => BlockDraft;
 
 export const MAKERS: Readonly<Record<BlockKind, Maker>> = {
+  ...EDITORIAL_MAKERS,
   paragraph: (fields) => ({ kind: "paragraph", text: fields["text"] ?? "" }),
   heading: (fields) => ({
     kind: "heading",
@@ -80,6 +109,10 @@ export function draftFromFields(kind: BlockKind, fields: Fields): BlockDraft {
 }
 
 export function fieldValues(draft: BlockDraft): Fields {
+  return isEditorialDraft(draft) ? editorialFieldValues(draft) : richFieldValues(draft);
+}
+
+function richFieldValues(draft: RichDraft): Fields {
   switch (draft.kind) {
     case "paragraph":
       return { text: draft.text };

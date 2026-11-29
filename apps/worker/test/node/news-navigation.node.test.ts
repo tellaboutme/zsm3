@@ -47,13 +47,13 @@ describe("news navigation", () => {
     expect(slugs([second.newer, second.older])).toEqual(["alfa", "najstarszy"]);
   });
 
-  it("suggests the same category first, then the newest, never itself", async ({ expect }) => {
+  it("suggests only the same category, newest first, never itself", async ({ expect }) => {
     const repo = await seeded();
 
     const related = await repo.related(news("alfa", "2026-09-01", "Zdrowie"), 3);
     const all = await repo.related(news("beta", "2026-09-01"), 10);
 
-    expect(slugs(related)).toEqual(["srodek", "najnowszy", "beta"]);
-    expect(slugs(all)).toEqual(["najnowszy", "najstarszy", "srodek", "alfa"]);
+    expect(slugs(related)).toEqual(["srodek"]);
+    expect(slugs(all)).toEqual(["najnowszy", "najstarszy"]);
   });
 });

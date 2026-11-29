@@ -27,6 +27,7 @@
     "./gallery-limits": "./src/gallery-limits.ts",
     "./gallery-public": "./src/gallery-public.ts",
     "./featured": "./src/featured.ts",
+    "./news-blocks": "./src/news-blocks.ts",
     "./questions": "./src/questions.ts",
     "./short-link-expiry": "./src/short-link-expiry.ts"
   },

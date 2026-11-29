@@ -23,7 +23,43 @@ const ORDERS: readonly OptionSpec[] = [
   { value: "true", label: "numerowana" },
 ];
 
+const SIZES: readonly OptionSpec[] = [
+  { value: "column", label: "Kolumna" },
+  { value: "wide", label: "Szeroko" },
+  { value: "pair", label: "Para" },
+];
+
+const ENTRANTS: readonly OptionSpec[] = [
+  { value: "false", label: "Osoby" },
+  { value: "true", label: "Pary lub drużyny" },
+];
+
 export const FIELDS: Readonly<Record<BlockKind, readonly FieldSpec[]>> = {
+  results: [
+    { name: "caption", label: "Podpis tabeli", tag: "input", max: 200 },
+    { name: "team", label: "Kto startował", tag: "select", options: ENTRANTS },
+    {
+      name: "rows",
+      label: "Wiersze: miejsce | imię i nazwisko | klasa",
+      tag: "textarea",
+      max: 8000,
+    },
+    { name: "source", label: "Źródło wyników", tag: "input", max: 300 },
+  ],
+  facts: [{ name: "rows", label: "Wiersze: etykieta | treść", tag: "textarea", max: 2000 }],
+  photo: [
+    { name: "size", label: "Rozmiar", tag: "select", options: SIZES },
+    { name: "photoId", label: "Identyfikator zdjęcia z galerii", tag: "input", max: 36 },
+    { name: "pairPhotoId", label: "Drugie zdjęcie pary", tag: "input", max: 36 },
+    { name: "caption", label: "Podpis", tag: "input", max: 300 },
+  ],
+  album: [{ name: "albumId", label: "Identyfikator albumu", tag: "input", max: 36 }],
+  meeting: [
+    { name: "title", label: "Co", tag: "input", max: 120 },
+    { name: "date", label: "Data (RRRR-MM-DD)", tag: "input", max: 10 },
+    { name: "time", label: "Godzina (GG:MM)", tag: "input", max: 5 },
+    { name: "place", label: "Miejsce", tag: "input", max: 120 },
+  ],
   paragraph: [{ name: "text", label: "Treść", tag: "textarea", max: 5000 }],
   heading: [
     { name: "level", label: "Poziom", tag: "select", options: LEVELS },

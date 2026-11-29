@@ -1,4 +1,4 @@
-import type { Neighbours, NewsFilter, NewsRepo } from "@zsm3/worker/storage/news-repo.ts";
+import type { NewsFilter, NewsRepo } from "@zsm3/worker/storage/news-repo.ts";
 
 import {
   isYearParam,
@@ -12,7 +12,10 @@ import {
   type Page,
 } from "./news.ts";
 
-export type NewsReader = Omit<NewsRepo, "save" | "saveStatements" | "createStatements">;
+export type NewsReader = Omit<
+  NewsRepo,
+  "save" | "saveStatements" | "createStatements" | "neighbours"
+>;
 
 export interface ListingScope {
   readonly category?: string | undefined;
@@ -29,7 +32,6 @@ export interface Listing {
 export interface Article {
   readonly item: NewsItem;
   readonly category: Category;
-  readonly neighbours: Neighbours;
   readonly related: readonly NewsItem[];
 }
 
@@ -90,11 +92,8 @@ export async function loadArticle(
   if (item === undefined) {
     return undefined;
   }
-  const [neighbours, related] = await Promise.all([
-    reader.neighbours(item),
-    reader.related(item, RELATED_COUNT),
-  ]);
-  return { item, category: toCategory(item.category), neighbours, related };
+  const related = await reader.related(item, RELATED_COUNT);
+  return { item, category: toCategory(item.category), related };
 }
 
 export async function latestNews(reader: NewsReader, count: number): Promise<readonly NewsItem[]> {

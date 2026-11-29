@@ -1,0 +1,73 @@
+---
+import { galleryAlbumPath, photoPath, type PublicAlbumView } from "@zsm3/contracts/gallery-public";
+
+import { albumThumbCount } from "../../lib/article.ts";
+import { photoCountPhrase } from "../../lib/gallery.ts";
+
+interface Props {
+  view: PublicAlbumView;
+}
+
+const { view } = Astro.props;
+const thumbs = view.photos.slice(0, albumThumbCount(view.photos.length));
+const label = photoCountPhrase(view.item.photoCount);
+---
+
+<section class="album" aria-labelledby="album-tytul">
+  <h2 id="album-tytul">Zdjęcia: {view.item.title}</h2>
+  <div class:list={["thumbs", `thumbs-${String(thumbs.length)}`]}>
+    {thumbs.map((photo) => (
+      <img
+        src={photoPath(photo.sha256, "s")}
+        width={photo.width}
+        height={photo.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    ))}
+  </div>
+  <a class="nudge" href={galleryAlbumPath(view.item)}>
+    Cały album ({label}) <span aria-hidden="true">→</span>
+  </a>
+</section>
+
+<style>
+  .album {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    font-family: var(--font-body);
+  }
+
+  h2 {
+    font-size: var(--step-2);
+  }
+
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target);
+    font-weight: 600;
+  }
+
+  @container article (width >= 44rem) {
+    .thumbs-3,
+    .thumbs-6 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

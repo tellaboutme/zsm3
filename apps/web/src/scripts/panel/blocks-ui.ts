@@ -2,7 +2,6 @@ import { controlOf, FIELDS, fieldValueOf } from "./blocks-fields.ts";
 import { areaButton, areaList, areaSelect, button, el } from "./dom.ts";
 import {
   blockLabels,
-  blockKinds,
   blockKindOf,
   draftFromFields,
   fieldValues,
@@ -10,6 +9,7 @@ import {
   movedBlock,
   removedBlock,
   type BlockDraft,
+  type BlockKind,
 } from "../../lib/panel/blocks.ts";
 
 function fieldsOf(row: HTMLElement): Record<string, string> {
@@ -102,9 +102,9 @@ export interface BlocksUi {
   readonly load: (drafts: readonly BlockDraft[]) => void;
 }
 
-export function wireBlocks(root: HTMLElement): BlocksUi {
+export function wireBlocks(root: HTMLElement, kinds: readonly BlockKind[]): BlocksUi {
   const list = areaList(root, "blocks-list");
-  fillKind(areaSelect(root, "blocks-kind"));
+  fillKind(areaSelect(root, "blocks-kind"), kinds);
   areaButton(root, "blocks-add").addEventListener("click", () => {
     const kind = blockKindOf(areaSelect(root, "blocks-kind").value);
     render(list, insertedBlock(rowsOf(list), rowsOf(list).length, kind));
@@ -117,9 +117,9 @@ export function wireBlocks(root: HTMLElement): BlocksUi {
   };
 }
 
-function fillKind(kindSelect: HTMLSelectElement): void {
+function fillKind(kindSelect: HTMLSelectElement, kinds: readonly BlockKind[]): void {
   kindSelect.replaceChildren(
-    ...blockKinds.map((kind) => {
+    ...kinds.map((kind) => {
       const node = document.createElement("option");
       node.value = kind;
       node.textContent = blockLabels[kind];

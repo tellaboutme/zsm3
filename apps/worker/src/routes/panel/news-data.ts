@@ -9,7 +9,7 @@ import { firstRow } from "../../storage/database.ts";
 import { newsFromRow } from "../../storage/news-repo.ts";
 
 const COLUMNS =
-  "slug, published_on, category, title, lead, body_json, cover_caption, cover_credit, status";
+  "slug, published_on, category, title, lead, body_json, cover_caption, cover_credit, edition_json, status";
 
 export const NEWS_LIST_SQL = `SELECT ${COLUMNS} FROM news
   WHERE (?1 IS NULL OR status = ?1) AND (?2 IS NULL OR category = ?2) AND (?3 IS NULL OR year = ?3)
@@ -29,6 +29,7 @@ export const newsRowSchema = z.object({
   body_json: z.string(),
   cover_caption: z.string().nullable(),
   cover_credit: z.string().nullable(),
+  edition_json: z.string().nullable(),
   status: publicationStatusSchema,
 });
 

@@ -20,7 +20,6 @@ function reader(total = 20): NewsReader {
     find: vi.fn(async (year: string, slug: string) =>
       Promise.resolve(year === "2026" && slug === "rajd" ? item("rajd", "2026-10-09") : undefined),
     ),
-    neighbours: vi.fn(async () => Promise.resolve({ newer: item("n"), older: undefined })),
     related: vi.fn(async () => Promise.resolve([item("r")])),
     categories: vi.fn(async () => Promise.resolve(["Zdrowie", "Sport"])),
     years: vi.fn(async () => Promise.resolve(["2026", "2025"])),
@@ -81,7 +80,7 @@ describe("news listing", () => {
 });
 
 describe("news article", () => {
-  it("loads the article with its category, neighbours and related news", async ({ expect }) => {
+  it("loads the article with its category and related news", async ({ expect }) => {
     const source = reader();
 
     const article = await loadArticle(source, "2026", "rajd");
@@ -89,7 +88,6 @@ describe("news article", () => {
     expect(article).toEqual({
       item: item("rajd", "2026-10-09"),
       category: { name: "Sport", slug: "sport" },
-      neighbours: { newer: item("n"), older: undefined },
       related: [item("r")],
     });
     expect(source.related).toHaveBeenCalledWith(item("rajd", "2026-10-09"), RELATED_COUNT);
@@ -104,7 +102,7 @@ describe("news article", () => {
     expect(await loadArticle(source, undefined, "rajd")).toBeUndefined();
     expect(await loadArticle(source, "2026", undefined)).toBeUndefined();
     expect(source.find).toHaveBeenCalledTimes(1);
-    expect(source.neighbours).not.toHaveBeenCalled();
+    expect(source.related).not.toHaveBeenCalled();
   });
 });
 

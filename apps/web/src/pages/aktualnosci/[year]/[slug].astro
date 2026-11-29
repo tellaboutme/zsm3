@@ -1,12 +1,15 @@
 ---
-import RichText from "../../../components/content/RichText.astro";
-import NewsCard from "../../../components/news/NewsCard.astro";
-import PageHead from "../../../components/PageHead.astro";
+import ArticleFigure from "../../../components/article/ArticleFigure.astro";
+import ArticleHead from "../../../components/article/ArticleHead.astro";
+import MeetingRail from "../../../components/article/MeetingRail.astro";
+import NewsBody from "../../../components/article/NewsBody.astro";
+import RelatedRows from "../../../components/article/RelatedRows.astro";
 import Base from "../../../layouts/Base.astro";
-import { longDate } from "../../../lib/calendar.ts";
+import { articleShape, loadArticleMedia, meetingOf, readingBody } from "../../../lib/article.ts";
 import { loadArticle } from "../../../lib/news-listing.ts";
 import { categoryHref, newsHref, newsYear } from "../../../lib/news.ts";
 import { SITE_ORIGIN } from "../../../lib/seo.ts";
+import { galleryReader } from "../../../server/gallery.ts";
 import { newsReader, notFound } from "../../../server/news.ts";
 
 export const prerender = false;
@@ -16,7 +19,11 @@ if (article === undefined) {
   return notFound();
 }
 const { item, category, related } = article;
-const { newer, older } = article.neighbours;
+const media = await loadArticleMedia(galleryReader(), item);
+const cover = item.photo === undefined ? undefined : media.photos.get(item.photo.photoId);
+const shape = articleShape(item, cover !== undefined);
+const meeting = shape.layout === "spotkanie" ? meetingOf(item.body) : undefined;
+const wideCover = shape.layout === "relacja";
 ---
 
 <Base
@@ -28,6 +35,7 @@ const { newer, older } = article.neighbours;
     headline: item.title,
     description: item.lead,
     datePublished: item.date,
+    author: { "@type": "Organization", name: "Redakcja ZSM3" },
     mainEntityOfPage: new URL(newsHref(item), SITE_ORIGIN).href,
   }}
   breadcrumbs={[
@@ -36,54 +44,41 @@ const { newer, older } = article.neighbours;
     { label: item.title },
   ]}
 >
-  <article class="article">
-    <PageHead class="head headline" title={item.title} lead={item.lead}>
-      <Fragment slot="meta">
-        <a class="category" href={categoryHref(category)}>
-          {category.name}
-        </a>
-        <time datetime={item.date}>{longDate(item.date)}</time>
-      </Fragment>
-    </PageHead>
-    <div class="text">
-      <RichText document={item.body} />
+  <article class="article" data-layout={shape.layout}>
+    <div class="grid">
+      <div>
+        <ArticleHead
+          title={item.title}
+          lead={item.lead}
+          date={item.date}
+          category={{ name: category.name, href: categoryHref(category) }}
+          kicker={item.kicker}
+          big={shape.big}
+          typographic={shape.typographic}
+        />
+      </div>
+      {cover !== undefined && (
+        <div class:list={["cover", { wide: wideCover }]}>
+          <ArticleFigure
+            class="lead"
+            photo={cover}
+            focus={item.photo?.focus}
+            caption={item.photo?.caption}
+            credit={item.photo?.credit}
+            sizes={wideCover ? "(width >= 80rem) 76rem, 100vw" : "(width >= 48rem) 40rem, 100vw"}
+            eager
+          />
+        </div>
+      )}
+      <div class:list={["reading", { "with-rail": meeting !== undefined }]}>
+        <NewsBody body={readingBody(item.body)} media={media} />
+        {meeting !== undefined && <MeetingRail meeting={meeting} />}
+      </div>
+      <div>
+        <RelatedRows title={`Więcej: ${category.name}`} items={related} />
+      </div>
     </div>
-    <footer class="tools">
-      <button type="button" class="copy" data-copy-link hidden>
-        <span data-feedback-label>Kopiuj link do artykułu</span>
-      </button>
-      <p class="visually-hidden" role="status" data-copy-status></p>
-      <a class="back nudge tap-target" href="/aktualnosci">
-        <span aria-hidden="true">←</span> Wróć do listy
-      </a>
-    </footer>
   </article>
-  <nav class="neighbours" aria-label="Sąsiednie artykuły">
-    {newer !== undefined && (
-      <a class="newer" href={newsHref(newer)} rel="prev">
-        <span class="tag">← Nowszy</span>
-        <span>{newer.title}</span>
-      </a>
-    )}
-    {older !== undefined && (
-      <a class="older" href={newsHref(older)} rel="next">
-        <span class="tag">Starszy →</span>
-        <span>{older.title}</span>
-      </a>
-    )}
-  </nav>
-  {related.length > 0 && (
-    <section class="related" aria-labelledby="powiazane">
-      <h2 id="powiazane">Przeczytaj też</h2>
-      <ul>
-        {related.map((entry) => (
-          <li>
-            <NewsCard item={entry} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
 </Base>
 
 <script>
@@ -91,122 +86,49 @@ const { newer, older } = article.neighbours;
 </script>
 
 <style>
-  .category {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--target);
-    font-weight: 600;
-  }
-
-  time {
-    font-family: var(--font-mono);
-  }
-
   .article {
+    container: article / inline-size;
+    padding-block: var(--space-5) var(--space-8);
+  }
+
+  .grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns:
+      [wide-start] minmax(0, 1fr)
+      [text-start] minmax(0, var(--measure-article))
+      [text-end] minmax(0, 1fr)
+      [wide-end];
+  }
+
+  .grid > * {
+    grid-column: text;
+    min-width: 0;
+  }
+
+  .cover {
+    margin-bottom: var(--space-6);
+  }
+
+  .grid > .wide {
+    grid-column: wide;
+  }
+
+  .reading {
+    display: grid;
     gap: var(--space-6);
-    padding-block: var(--space-7);
   }
 
-  .text {
-    max-width: var(--measure);
-  }
-
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-5);
-    align-items: center;
-  }
-
-  .back {
-    font-weight: 700;
-  }
-
-  .copy {
-    min-height: var(--target);
-    padding: var(--space-2) var(--space-4);
-    border: var(--hairline) solid var(--line-strong);
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--ink);
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .copy:hover {
-    border-color: var(--ink);
-  }
-
-  .neighbours {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-4);
-    padding-block: var(--space-5);
-    border-block: var(--hairline) solid var(--line);
-  }
-
-  .neighbours a {
-    display: grid;
-    gap: var(--space-1);
-    color: var(--ink);
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .neighbours a:hover {
-    color: var(--link);
-  }
-
-  .neighbours .tag {
-    color: var(--ink-2);
-  }
-
-  .older {
-    text-align: right;
-  }
-
-  .related {
-    display: grid;
-    gap: var(--space-5);
-    padding-block: var(--space-7);
-  }
-
-  .related h2 {
-    font-size: var(--step-3);
-  }
-
-  .related ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: var(--space-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  @media (width >= 64rem) {
-    .article {
-      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-      column-gap: var(--space-7);
+  @container article (width < 44rem) {
+    .cover {
+      margin-inline: calc(-1 * var(--space-5));
     }
+  }
 
-    .head,
-    .text {
-      grid-column: 1;
-    }
-
-    .tools {
-      position: sticky;
-      top: calc(var(--header-height-compact) + var(--space-5));
-      flex-direction: column;
-      grid-row: 1 / span 2;
-      grid-column: 2;
-      align-items: start;
-      align-self: start;
-      padding-top: var(--space-5);
-      border-top: var(--hairline) solid var(--line);
+  @container article (width >= 70rem) {
+    .with-rail {
+      grid-column: text-start / wide-end;
+      grid-template-columns: minmax(0, var(--measure-article)) 15rem;
+      gap: var(--space-7);
     }
   }
 </style>

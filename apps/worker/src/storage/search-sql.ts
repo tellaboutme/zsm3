@@ -11,7 +11,7 @@ export const INSERT_DOC = `INSERT INTO search_documents
 
 export const CLEAR_DOCS = "DELETE FROM search_documents";
 
-export const SELECT_NEWS_SOURCES = `SELECT id, slug, published_on, category, title, lead, body_json, cover_caption, cover_credit
+export const SELECT_NEWS_SOURCES = `SELECT id, slug, published_on, category, title, lead, body_json, cover_caption, cover_credit, edition_json
   FROM news WHERE status = 'published' ORDER BY published_on, slug`;
 
 export const SELECT_PAGE_SOURCES = `SELECT path, kicker, title, intro, sections_json
