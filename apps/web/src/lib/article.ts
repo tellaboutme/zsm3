@@ -130,3 +130,7 @@ const SHORT_WORD = /(?<=^|\s)([aiouwz]) /giu;
 export function bindShortWords(text: string): string {
   return text.replaceAll(SHORT_WORD, "$1\u00a0");
 }
+
+export function bindInlines<Run extends { readonly text: string }>(runs: readonly Run[]): Run[] {
+  return runs.map((run) => ({ ...run, text: bindShortWords(run.text) }));
+}

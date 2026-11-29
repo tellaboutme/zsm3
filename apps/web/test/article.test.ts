@@ -4,6 +4,7 @@ import { describe, it } from "vitest";
 import {
   albumThumbCount,
   articleShape,
+  bindInlines,
   bindShortWords,
   dotDate,
   focusClass,
@@ -123,5 +124,8 @@ describe("Polish typography", () => {
       "Złap oddech w\u00a0górach i\u00a0z\u00a0klasą",
     );
     expect(bindShortWords("W muzeum")).toBe("W\u00a0muzeum");
+    expect(bindInlines([{ type: "text", text: "a my" }])).toEqual([
+      { type: "text", text: "a\u00a0my" },
+    ]);
   });
 });

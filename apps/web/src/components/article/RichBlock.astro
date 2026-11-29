@@ -2,6 +2,7 @@
 import type { Block } from "@zsm3/contracts/rich-text";
 
 import PullQuote from "./PullQuote.astro";
+import { bindInlines } from "../../lib/article.ts";
 import InlineContent from "../content/InlineContent.astro";
 import RichList from "../content/RichList.astro";
 import RichTable from "../content/RichTable.astro";
@@ -20,13 +21,13 @@ const { block, id } = Astro.props;
     case "paragraph":
       return (
         <p>
-          <InlineContent content={block.content} />
+          <InlineContent content={bindInlines(block.content)} />
         </p>
       );
     case "heading":
       return block.level === 2 ? <h2>{block.text}</h2> : <h3>{block.text}</h3>;
     case "list":
-      return <RichList ordered={block.ordered} items={block.items} />;
+      return <RichList ordered={block.ordered} items={block.items.map(bindInlines)} />;
     case "quote":
       return <PullQuote content={block.content} source={block.source} />;
     case "table":
@@ -53,6 +54,7 @@ const { block, id } = Astro.props;
   }
 
   .table {
+    margin-top: var(--space-5);
     font-family: var(--font-body);
   }
 
