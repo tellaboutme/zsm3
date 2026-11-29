@@ -1,0 +1,42 @@
+---
+import type { EditorialBlock as Block } from "@zsm3/contracts/news-blocks";
+
+import AlbumStrip from "./AlbumStrip.astro";
+import ArticleFigure from "./ArticleFigure.astro";
+import FactsList from "./FactsList.astro";
+import ResultsTable from "./ResultsTable.astro";
+import type { ArticleMedia } from "../../lib/article.ts";
+
+interface Props {
+  block: Block;
+  id: string;
+  media: ArticleMedia;
+}
+
+const { block, id, media } = Astro.props;
+const COLUMN = "(width >= 48rem) 40rem, 100vw";
+const WIDE = "(width >= 80rem) 76rem, 100vw";
+---
+
+{(() => {
+  switch (block.type) {
+    case "results":
+      return <ResultsTable block={block} id={id} />;
+    case "facts":
+      return <FactsList block={block} />;
+    case "photo":
+      return (
+        <ArticleFigure
+          class:list={["in-text", { wide: block.size === "wide" }]}
+          photo={media.photos.get(block.photoId)}
+          pair={block.pairPhotoId === undefined ? undefined : media.photos.get(block.pairPhotoId)}
+          caption={block.caption}
+          sizes={block.size === "wide" ? WIDE : COLUMN}
+        />
+      );
+    case "album":
+      return media.album === undefined ? null : <AlbumStrip view={media.album} />;
+    case "meeting":
+      return null;
+  }
+})()}

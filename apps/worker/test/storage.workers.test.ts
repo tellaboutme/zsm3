@@ -1,3 +1,4 @@
+import type { News } from "@zsm3/contracts/content";
 import { applyD1Migrations } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, it } from "vitest";
@@ -33,6 +34,32 @@ describe("storage on D1", () => {
       title: "Salon Maturzystów",
     });
     expect(await repo.countPublished({ year: "2026" })).toBe(1);
+  });
+
+  it("keeps the newspaper fields and blocks of an article", async ({ expect }) => {
+    const repo = newsRepo(store);
+    const item: News = {
+      slug: "turniej-mechatroniki",
+      date: "2026-01-14",
+      category: "Konkursy",
+      title: "Podium turnieju mechatroniki",
+      lead: "Dwóch uczniów stanęło na podium turnieju.",
+      body: [
+        {
+          type: "results",
+          caption: "Wyniki",
+          team: true,
+          rows: [["III", "Maciej Wędel", ""]],
+        },
+      ],
+      layout: "wyniki",
+      kicker: "Mechatronika",
+      featured: true,
+      photo: { photoId: "01890a5d-ac96-7abc-8def-100000000001", focus: "tc" },
+    };
+    await repo.save(item, "published");
+
+    expect(await repo.find("2026", "turniej-mechatroniki")).toEqual(item);
   });
 
   it("resolves redirects with the real database", async ({ expect }) => {

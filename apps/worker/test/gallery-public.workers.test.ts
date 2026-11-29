@@ -129,6 +129,16 @@ describe("public gallery reads", () => {
     expect(text).not.toContain(GONE);
   });
 
+  it("finds live photos of published albums by id for news articles", async ({ expect }) => {
+    const repo = galleryPublicRepo(store);
+    const photo = (serial: string): string => `01890a5d-ac96-7abc-8def-1000000000${serial}`;
+    const found = await repo.photosById(["01", "02", "03", "04", "05"].map(photo));
+    expect(found.map((item) => item.sha256).toSorted()).toEqual(
+      [HASH, SECOND, OLD_HASH].toSorted(),
+    );
+    expect(await repo.photosById([])).toEqual([]);
+  });
+
   it("answers 404 for a draft, a malformed id and an unknown album", async ({ expect }) => {
     for (const id of [DRAFT, "nie-uuid", "01890a5d-ac96-7abc-8def-0000000000ff"]) {
       const response = await get(`/api/gallery/albums/${id}`);

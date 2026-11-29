@@ -1,0 +1,133 @@
+---
+import { dotDate } from "../../lib/article.ts";
+
+interface Props {
+  title: string;
+  lead: string;
+  date: string;
+  category: { readonly name: string; readonly href: string };
+  kicker?: string | undefined;
+  big: boolean;
+  typographic: boolean;
+}
+
+const { title, lead, date, category, kicker, big, typographic } = Astro.props;
+---
+
+<header class:list={["head", { big, typographic }]}>
+  <p class="kicker">
+    <a href={category.href}>{category.name}</a>
+    {kicker !== undefined && <span>{` · ${kicker}`}</span>}
+  </p>
+  <h1>{title}</h1>
+  <p class="deck">{lead}</p>
+  <div class="byline">
+    <p>
+      {"Redakcja ZSM3 · "}
+      <time datetime={date}>{dotDate(date)}</time>
+    </p>
+    <button type="button" class="copy" data-copy-link hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path>
+      </svg>
+      <span data-feedback-label>Kopiuj link do artykułu</span>
+    </button>
+    <p class="visually-hidden" role="status" data-copy-status></p>
+  </div>
+</header>
+
+<style>
+  .head {
+    display: grid;
+    gap: var(--space-3);
+    padding-bottom: var(--space-5);
+  }
+
+  .typographic {
+    padding-top: var(--space-3);
+    border-top: var(--rule) solid var(--rule-color);
+  }
+
+  .kicker {
+    color: var(--ink-2);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .kicker a {
+    display: inline-block;
+    padding-block: var(--space-2);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .kicker a:hover {
+    text-decoration: underline;
+  }
+
+  h1 {
+    max-width: 22ch;
+    font-size: var(--step-headline);
+    font-stretch: 87%;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .deck {
+    max-width: 45ch;
+    font-family: var(--font-serif);
+    font-size: var(--step-deck);
+    line-height: 1.45;
+  }
+
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--space-2);
+    border-top: var(--hairline) solid var(--line);
+    color: var(--ink-2);
+  }
+
+  time {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .copy {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: var(--target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--link);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .copy[hidden] {
+    display: none;
+  }
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    fill: none;
+    stroke: var(--link);
+    stroke-width: 2;
+  }
+
+  @container article (width >= 44rem) {
+    h1 {
+      font-size: var(--step-4);
+    }
+
+    .big h1 {
+      font-size: var(--step-5);
+    }
+  }
+</style>

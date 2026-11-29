@@ -7,11 +7,12 @@ import { wireEditor } from "./news-form.ts";
 import { wireList } from "./news-list.ts";
 import { wireRevisions } from "./revisions-ui.ts";
 import { wireShell } from "./shell.ts";
+import { blockKinds } from "../../lib/panel/blocks.ts";
 import { canEditContent } from "../../lib/panel/gate.ts";
 
 function boot(section: HTMLElement): void {
   const view = gateView(section);
-  const blocks = wireBlocks(area(section, "blocks-root"));
+  const blocks = wireBlocks(area(section, "blocks-root"), blockKinds);
   const list = wireList(section, (ref) => {
     editor.open(ref);
     history.open(ref);

@@ -20,7 +20,20 @@ const PARAGRAPH: BlockDraft = {
 };
 
 it("names every block kind in Polish", ({ expect }) => {
-  expect([...blockKinds]).toEqual(["paragraph", "heading", "list", "quote", "table", "video"]);
+  expect([...blockKinds]).toEqual([
+    "paragraph",
+    "heading",
+    "list",
+    "quote",
+    "table",
+    "video",
+    "results",
+    "facts",
+    "photo",
+    "album",
+    "meeting",
+  ]);
+  expect(blockLabels.facts).toBe("Najważniejsze");
   expect(blockLabels.table).toBe("Tabela");
 });
 

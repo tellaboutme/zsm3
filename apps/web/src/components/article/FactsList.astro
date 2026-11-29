@@ -1,0 +1,52 @@
+---
+import type { FactsBlock } from "@zsm3/contracts/news-blocks";
+
+interface Props {
+  block: FactsBlock;
+}
+
+const { block } = Astro.props;
+---
+
+<dl class="facts">
+  {block.rows.map(([label, value]) => (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .facts {
+    display: grid;
+    margin: 0;
+    border-top: var(--hairline) solid var(--rule-color);
+    font-family: var(--font-body);
+  }
+
+  div {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-bottom: var(--hairline) solid var(--line);
+  }
+
+  dt {
+    color: var(--ink-2);
+    font-size: var(--step-n1);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  @container article (width >= 44rem) {
+    div {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+</style>

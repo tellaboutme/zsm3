@@ -4,6 +4,7 @@ import { wireBlocks, type BlocksUi } from "./blocks-ui.ts";
 import { area, areaButton, areaForm, button, inputValue, setInputValue, speak } from "./dom.ts";
 import { keptList, sectionNode } from "./pages-section.ts";
 import { panelRead, panelSend, problemPhrase } from "../../lib/panel/api.ts";
+import { richKinds } from "../../lib/panel/blocks.ts";
 import { PANEL_SCHEMAS, parse, type PanelPageView } from "../../lib/panel/models.ts";
 import { pageSave } from "../../lib/panel/mutations.ts";
 import {
@@ -60,7 +61,7 @@ function partText(child: HTMLElement, name: string): string {
 }
 
 function sectionDraft(child: HTMLElement, parts: Parts, index: number): SectionDraft {
-  const editor = parts.editors.get(child) ?? wireBlocks(child);
+  const editor = parts.editors.get(child) ?? wireBlocks(child, richKinds);
   const rows: SectionRow[] = [{ rich: true, drafts: editor.drafts() }];
   for (const block of parts.kept.get(child) ?? []) {
     rows.push({ rich: false, block, label: keptLabel(block.type) });
@@ -115,7 +116,7 @@ function addSection(parts: Parts, section: SectionDraft): void {
   const node = sectionNode(section);
   parts.sections.append(node);
   node.append(removeButton(parts, node));
-  const editor = wireBlocks(node);
+  const editor = wireBlocks(node, richKinds);
   parts.editors.set(node, editor);
   parts.kept.set(node, keptOf(section.rows));
   editor.load(section.rows.flatMap((row) => (row.rich ? [...row.drafts] : [])));

@@ -1,6 +1,6 @@
 import { richTextSchema, type Block, type Inline, type RichText } from "@zsm3/contracts/rich-text";
 
-import type { BlockDraft } from "./blocks.ts";
+import { isEditorialDraft, type BlockDraft, type RichDraft } from "./blocks.ts";
 import { encodeInlines, parseInlines } from "./inlines.ts";
 
 export type BlocksResult =
@@ -30,7 +30,7 @@ function cells(line: string): readonly string[] {
     .filter((cell) => cell.length > 0);
 }
 
-export function draftToBlock(draft: BlockDraft): readonly Block[] {
+export function draftToBlock(draft: RichDraft): readonly Block[] {
   switch (draft.kind) {
     case "paragraph":
       return [{ type: "paragraph", content: [...runsOf(draft.text)] }];
@@ -60,7 +60,9 @@ export function draftToBlock(draft: BlockDraft): readonly Block[] {
 }
 
 export function toDocument(blockDrafts: readonly BlockDraft[]): BlocksResult {
-  const blocks = blockDrafts.flatMap(draftToBlock);
+  const blocks = blockDrafts.flatMap((draft) =>
+    isEditorialDraft(draft) ? [] : draftToBlock(draft),
+  );
   const parsed = richTextSchema.safeParse(blocks);
   if (parsed.success) {
     return { ok: true, document: parsed.data };
@@ -93,7 +95,7 @@ export function drafts(document: RichText): readonly BlockDraft[] {
   return document.flatMap(draftOf);
 }
 
-function draftOf(block: Block): readonly BlockDraft[] {
+export function draftOf(block: Block): readonly BlockDraft[] {
   switch (block.type) {
     case "paragraph":
       return [{ kind: "paragraph", text: encodeInlines(block.content) }];

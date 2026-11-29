@@ -3,6 +3,7 @@ import {
   MAX_LISTED_YEARS,
   type PublicAlbum,
   type PublicAlbumView,
+  type PublicPhoto,
   type PublicYear,
 } from "@zsm3/contracts/gallery-public";
 import { z } from "zod";
@@ -29,6 +30,11 @@ const SELECT_ALBUM_BY_SLUG = `${ALBUM_COLUMNS} WHERE ${PUBLIC_ALBUM}
 
 const SELECT_PHOTOS = `SELECT id, width, height, alt, sha256 FROM photos
   WHERE album_id = ? AND deleted_at IS NULL ORDER BY position, id LIMIT ?`;
+
+const SELECT_PHOTOS_BY_ID = `SELECT p.id, p.width, p.height, p.alt, p.sha256 FROM photos p
+  JOIN albums a ON a.id = p.album_id
+  WHERE p.id IN (SELECT value FROM json_each(?1)) AND p.deleted_at IS NULL AND ${PUBLIC_ALBUM}
+  LIMIT ?2`;
 
 const SELECT_PUBLIC_PHOTO = `SELECT p.id FROM photos p JOIN albums a ON a.id = p.album_id
   WHERE p.sha256 = ? AND p.deleted_at IS NULL AND ${PUBLIC_ALBUM}`;
@@ -73,6 +79,7 @@ export interface GalleryPublicRepo {
   albumById(id: string): Promise<PublicAlbumView | undefined>;
   albumBySlug(schoolYear: string, slug: string): Promise<PublicAlbumView | undefined>;
   isPublicPhoto(sha256: string): Promise<boolean>;
+  photosById(ids: readonly string[]): Promise<readonly PublicPhoto[]>;
 }
 
 export function galleryPublicRepo({ db }: Store): GalleryPublicRepo {
@@ -100,5 +107,13 @@ export function galleryPublicRepo({ db }: Store): GalleryPublicRepo {
       view(await firstRow(db.prepare(SELECT_ALBUM_BY_SLUG).bind(schoolYear, slug), albumRowSchema)),
     isPublicPhoto: async (sha256) =>
       (await firstRow(db.prepare(SELECT_PUBLIC_PHOTO).bind(sha256), idRowSchema)) !== undefined,
+    photosById: async (ids) => {
+      const wanted = ids.slice(0, MAX_ALBUM_PHOTOS);
+      if (wanted.length === 0) {
+        return [];
+      }
+      const query = db.prepare(SELECT_PHOTOS_BY_ID).bind(JSON.stringify(wanted), wanted.length);
+      return allRows(query, photoRowSchema);
+    },
   };
 }

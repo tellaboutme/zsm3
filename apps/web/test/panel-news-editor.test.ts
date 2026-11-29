@@ -2,6 +2,7 @@ import type { RichText } from "@zsm3/contracts/rich-text";
 import { it, vi } from "vitest";
 
 import "./panel-window.ts";
+import { blockKinds } from "../src/lib/panel/blocks.ts";
 import { wireBlocks } from "../src/scripts/panel/blocks-ui.ts";
 import { wireEditor } from "../src/scripts/panel/news-form.ts";
 
@@ -122,11 +123,15 @@ function part(section: HTMLElement, name: string): HTMLElement {
   return node;
 }
 
+function blocksOf(section: HTMLElement): ReturnType<typeof wireBlocks> {
+  return wireBlocks(part(section, "blocks-root"), blockKinds);
+}
+
 it("keeps the publish controls honest after saving a published article", async ({ expect }) => {
   const seen = stubFetch([jsonOf(VIEW), jsonOf({ ok: true, revision: 5 }), jsonOf(VIEW)]);
   const saved: boolean[] = [];
   const section = buildSection();
-  const editor = wireEditor(section, wireBlocks(part(section, "blocks-root")), () => {
+  const editor = wireEditor(section, blocksOf(section), () => {
     saved.push(true);
   });
   const publish = part(section, "news-publish");
@@ -160,7 +165,7 @@ it("admits an unknown publish state instead of guessing", async ({ expect }) => 
   const seen = stubFetch([jsonOf(VIEW), jsonOf({ ok: true, revision: 5 }), problemOf(404)]);
   const saved: boolean[] = [];
   const section = buildSection();
-  const editor = wireEditor(section, wireBlocks(part(section, "blocks-root")), () => {
+  const editor = wireEditor(section, blocksOf(section), () => {
     saved.push(true);
   });
   editor.open("2026/dzien-otwarty");
@@ -180,7 +185,7 @@ it("enables publishing right after the first save of a new article", async ({ ex
   const draft = { item: { ...ITEM_BASE, status: "draft" }, revision: 1 };
   const seen = stubFetch([jsonOf({ ok: true, revision: 1 }), jsonOf(draft)]);
   const section = buildSection();
-  const editor = wireEditor(section, wireBlocks(part(section, "blocks-root")), () => undefined);
+  const editor = wireEditor(section, blocksOf(section), () => undefined);
   editor.open("");
   const form = part(section, "form");
   for (const [name, value] of Object.entries({

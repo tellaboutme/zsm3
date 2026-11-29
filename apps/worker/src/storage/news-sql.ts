@@ -1,14 +1,17 @@
-const COLUMNS = "slug, published_on, category, title, lead, body_json, cover_caption, cover_credit";
+const COLUMNS =
+  "slug, published_on, category, title, lead, body_json, cover_caption, cover_credit, edition_json";
 
 export const INSERT_NEWS = `INSERT INTO news
-  (id, slug, published_on, category, title, lead, body_json, cover_caption, cover_credit, status, created_at, updated_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  (id, slug, published_on, category, title, lead, body_json, cover_caption, cover_credit, edition_json,
+  status, created_at, updated_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 export const UPSERT_NEWS = `${INSERT_NEWS}
   ON CONFLICT (year, slug) DO UPDATE SET
     published_on = excluded.published_on, category = excluded.category,
     title = excluded.title, lead = excluded.lead, body_json = excluded.body_json,
     cover_caption = excluded.cover_caption, cover_credit = excluded.cover_credit,
+    edition_json = excluded.edition_json,
     status = excluded.status, updated_at = excluded.updated_at`;
 
 export const SELECT_PUBLISHED = `SELECT ${COLUMNS} FROM news

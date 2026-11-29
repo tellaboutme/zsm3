@@ -1,7 +1,7 @@
 import { newsSchema, type News } from "@zsm3/contracts/content";
 
 import type { BlockDraft } from "./blocks.ts";
-import { toDocument } from "./document.ts";
+import { toNewsBody } from "./news-body.ts";
 import { validationPhrases } from "./validation.ts";
 
 export interface NewsCandidate {
@@ -44,11 +44,11 @@ export function newsCandidate(
   fields: Readonly<Record<string, string>>,
   blocks: readonly BlockDraft[],
 ): NewsCandidate {
-  const document = toDocument(blocks);
-  if (!document.ok) {
-    return { ok: false, item: undefined, issues: document.issues };
+  const body = toNewsBody(blocks);
+  if (!body.ok) {
+    return { ok: false, item: undefined, issues: body.issues };
   }
-  const parsed = newsSchema.safeParse(itemOf(fields, document.document));
+  const parsed = newsSchema.safeParse(itemOf(fields, body.body));
   if (!parsed.success) {
     return { ok: false, item: undefined, issues: validationPhrases(parsed.error.issues) };
   }

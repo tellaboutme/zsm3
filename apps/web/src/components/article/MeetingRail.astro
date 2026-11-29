@@ -1,0 +1,53 @@
+---
+import type { MeetingBlock } from "@zsm3/contracts/news-blocks";
+
+import { dotDate } from "../../lib/article.ts";
+
+interface Props {
+  meeting: MeetingBlock;
+}
+
+const { meeting } = Astro.props;
+const when = [dotDate(meeting.date), meeting.time].filter((part) => part !== undefined).join(", ");
+---
+
+<aside class="next" aria-labelledby="nastepne">
+  <h2 id="nastepne">{meeting.title}</h2>
+  <p class="when">
+    <time datetime={meeting.date}>{when}</time>
+  </p>
+  <p>{meeting.place}</p>
+</aside>
+
+<style>
+  .next {
+    display: grid;
+    gap: var(--space-1);
+    align-self: start;
+    padding-top: var(--space-2);
+    border-top: var(--rule) solid var(--rule-color);
+    font-family: var(--font-body);
+  }
+
+  h2 {
+    color: var(--ink-2);
+    font-family: var(--font-body);
+    font-size: var(--step-n1);
+    font-stretch: 100%;
+    font-weight: 600;
+  }
+
+  .when {
+    font-family: var(--font-mono);
+    font-size: var(--step-1);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  @container article (width >= 70rem) {
+    .next {
+      position: sticky;
+      top: var(--space-5);
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import type { Inline } from "@zsm3/contracts/rich-text";
+
+import InlineContent from "../content/InlineContent.astro";
+
+interface Props {
+  content: readonly Inline[];
+  source?: string | undefined;
+}
+
+const { content, source } = Astro.props;
+---
+
+<figure class="pull">
+  <blockquote>
+    <p>
+      „<InlineContent content={content} />”
+    </p>
+  </blockquote>
+  {source !== undefined && <figcaption>{source}</figcaption>}
+</figure>
+
+<style>
+  .pull {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+    padding-top: var(--space-3);
+    border-top: var(--rule) solid var(--rule-color);
+  }
+
+  blockquote {
+    margin: 0;
+  }
+
+  p {
+    font-family: var(--font-display);
+    font-size: var(--step-pull);
+    font-stretch: 87%;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  figcaption {
+    color: var(--ink-2);
+    font-family: var(--font-body);
+    font-size: var(--step-n1);
+  }
+</style>

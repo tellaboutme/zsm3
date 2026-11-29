@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { filesBlockSchema } from "./media.ts";
+import { newsBodySchema, newsLayoutSchema, newsPhotoSchema } from "./news-blocks.ts";
 import { richTextSchema } from "./rich-text.ts";
 
 const MAX_SECTIONS = 20;
@@ -26,8 +27,12 @@ export const newsSchema = z.strictObject({
   category: line(80),
   title: line(200),
   lead: line(500),
-  body: richTextSchema,
+  body: newsBodySchema,
   cover: z.strictObject({ caption: line(300), credit: line(120).optional() }).optional(),
+  layout: newsLayoutSchema.optional(),
+  kicker: line(120).optional(),
+  featured: z.literal(true).optional(),
+  photo: newsPhotoSchema.optional(),
 });
 
 export const audienceSchema = z.enum(["Wszyscy", "Uczniowie", "Rodzice"]);

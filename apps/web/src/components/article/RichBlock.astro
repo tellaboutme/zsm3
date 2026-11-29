@@ -1,0 +1,56 @@
+---
+import type { Block } from "@zsm3/contracts/rich-text";
+
+import PullQuote from "./PullQuote.astro";
+import InlineContent from "../content/InlineContent.astro";
+import RichList from "../content/RichList.astro";
+import RichTable from "../content/RichTable.astro";
+import VideoFacade from "../content/VideoFacade.astro";
+
+interface Props {
+  block: Block;
+  id: string;
+}
+
+const { block, id } = Astro.props;
+---
+
+{(() => {
+  switch (block.type) {
+    case "paragraph":
+      return (
+        <p>
+          <InlineContent content={block.content} />
+        </p>
+      );
+    case "heading":
+      return block.level === 2 ? <h2>{block.text}</h2> : <h3>{block.text}</h3>;
+    case "list":
+      return <RichList ordered={block.ordered} items={block.items} />;
+    case "quote":
+      return <PullQuote content={block.content} source={block.source} />;
+    case "table":
+      return <RichTable id={id} caption={block.caption} header={block.header} rows={block.rows} />;
+    case "video":
+      return <VideoFacade id={block.id} title={block.title} />;
+  }
+})()}
+
+<style>
+  p {
+    text-wrap: pretty;
+  }
+
+  h2,
+  h3 {
+    margin-top: var(--space-5);
+  }
+
+  h2 {
+    font-size: var(--step-2);
+  }
+
+  h3 {
+    font-size: var(--step-1);
+  }
+</style>

@@ -6,9 +6,9 @@ import { newsPartsFor, type NewsParts, type NewsSaved } from "./news-parts.ts";
 import { applyPublish, syncPublish, type SavedState } from "./news-publish.ts";
 import { panelRead, panelSend, problemPhrase } from "../../lib/panel/api.ts";
 import { newBlock, type BlockDraft } from "../../lib/panel/blocks.ts";
-import { drafts as draftBlocks } from "../../lib/panel/document.ts";
 import { PANEL_SCHEMAS, parse, type PanelNewsItem } from "../../lib/panel/models.ts";
 import { newsSave, newsStatus } from "../../lib/panel/mutations.ts";
+import { newsDrafts } from "../../lib/panel/news-body.ts";
 import { newsCandidate } from "../../lib/panel/news-edit.ts";
 import { savedRevision } from "../../lib/panel/revisions.ts";
 import { slugify } from "../../lib/panel/slug.ts";
@@ -89,7 +89,7 @@ function fillItem(parts: Parts, item: PanelNewsItem, saved: SavedState): void {
     caption: item.cover?.caption ?? "",
     credit: item.cover?.credit ?? "",
   });
-  parts.blocks.load(draftBlocks(item.body));
+  parts.blocks.load(newsDrafts(item.body));
   applyPublish(parts, item.status, saved);
 }
 
