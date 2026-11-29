@@ -1,5 +1,5 @@
 ---
-import { dotDate } from "../../lib/article.ts";
+import { bindShortWords, dotDate } from "../../lib/article.ts";
 
 interface Props {
   title: string;
@@ -19,11 +19,14 @@ const { title, lead, date, category, kicker, big, typographic } = Astro.props;
     <a href={category.href}>{category.name}</a>
     {kicker !== undefined && <span>{` · ${kicker}`}</span>}
   </p>
-  <h1>{title}</h1>
-  <p class="deck">{lead}</p>
+  <h1>{bindShortWords(title)}</h1>
+  <p class="deck">{bindShortWords(lead)}</p>
   <div class="byline">
     <p>
-      {"Redakcja ZSM3 · "}
+      Redakcja ZSM3
+      <span class="sep" aria-hidden="true">
+        ·
+      </span>
       <time datetime={date}>{dotDate(date)}</time>
     </p>
     <button type="button" class="copy" data-copy-link hidden>
@@ -70,6 +73,7 @@ const { title, lead, date, category, kicker, big, typographic } = Astro.props;
     font-size: var(--step-headline);
     font-stretch: 87%;
     line-height: 1.1;
+    word-spacing: 0.08em;
     text-wrap: balance;
   }
 
@@ -89,6 +93,10 @@ const { title, lead, date, category, kicker, big, typographic } = Astro.props;
     padding-top: var(--space-2);
     border-top: var(--hairline) solid var(--line);
     color: var(--ink-2);
+  }
+
+  .sep {
+    margin-inline: var(--space-2);
   }
 
   time {

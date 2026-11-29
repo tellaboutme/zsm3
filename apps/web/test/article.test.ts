@@ -4,6 +4,7 @@ import { describe, it } from "vitest";
 import {
   albumThumbCount,
   articleShape,
+  bindShortWords,
   dotDate,
   focusClass,
   loadArticleMedia,
@@ -113,5 +114,14 @@ describe("article media", () => {
     expect(media.album).toBeUndefined();
     const plain = await loadArticleMedia(reader, { body: [PARAGRAPH] });
     expect(plain.album).toBeUndefined();
+  });
+});
+
+describe("Polish typography", () => {
+  it("keeps one-letter words with the next word", ({ expect }) => {
+    expect(bindShortWords("Złap oddech w górach i z klasą")).toBe(
+      "Złap oddech w\u00a0górach i\u00a0z\u00a0klasą",
+    );
+    expect(bindShortWords("W muzeum")).toBe("W\u00a0muzeum");
   });
 });

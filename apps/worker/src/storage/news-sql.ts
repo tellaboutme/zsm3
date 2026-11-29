@@ -33,8 +33,8 @@ export const SELECT_OLDER = `SELECT ${COLUMNS} FROM news
   ORDER BY published_on DESC, slug ASC LIMIT 1`;
 
 export const SELECT_RELATED = `SELECT ${COLUMNS} FROM news
-  WHERE status = 'published' AND NOT (published_on = ?1 AND slug = ?2)
-  ORDER BY category = ?3 DESC, published_on DESC, slug ASC LIMIT ?4`;
+  WHERE status = 'published' AND category = ?3 AND NOT (published_on = ?1 AND slug = ?2)
+  ORDER BY published_on DESC, slug ASC LIMIT ?4`;
 
 export const SELECT_CATEGORIES =
   "SELECT DISTINCT category AS value FROM news WHERE status = 'published' ORDER BY category";

@@ -75,6 +75,7 @@
   --radius: 8px;
   --hairline: 1px;
   --rule: 3px;
+  --measure-article: 40rem;
   --rule-color: light-dark(var(--ink), var(--line-strong));
   --ring: 2px;
   --target: 2.75rem;

@@ -124,3 +124,9 @@ export async function loadArticleMedia(
   ]);
   return { photos: new Map(photos.map((photo) => [photo.id, photo])), album };
 }
+
+const SHORT_WORD = /(?<=^|\s)([aiouwz]) /giu;
+
+export function bindShortWords(text: string): string {
+  return text.replaceAll(SHORT_WORD, "$1\u00a0");
+}
